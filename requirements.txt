@@ -1,0 +1,7 @@
+# yt-dlp must be kept up to date — YouTube changes frequently break older versions
+# (the classic symptom is only low resolutions like 360p being offered).
+# The [default] extra pulls yt-dlp-ejs, the signature solver needed for full formats.
+yt-dlp[default]
+customtkinter
+pillow
+pyinstaller
