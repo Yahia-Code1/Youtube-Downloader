@@ -32,7 +32,8 @@ remembers your settings between uses.
 - An **error list** that shows anything that failed.
 - **Light and dark themes**, and it remembers your last download folder.
 - A built-in **"Updates" button** that checks if the download engine (yt-dlp) needs updating.
-- Comes with **FFmpeg built in**, so you don't have to install anything extra.
+- **FFmpeg support** — uses system FFmpeg when available, or local binaries placed in the
+  `ffmpeg/` folder. The executables are not included in the GitHub repository.
 
 ---
 
@@ -41,7 +42,8 @@ remembers your settings between uses.
 - **Python** — the programming language.
 - **CustomTkinter** — used to build the modern-looking window and buttons.
 - **yt-dlp** — the engine that talks to YouTube and downloads the media.
-- **FFmpeg** — combines video and audio and creates MP3 files (bundled with the app).
+- **FFmpeg** — combines video and audio and creates MP3 files. It can be installed on the
+  system or supplied through the local `ffmpeg/` folder.
 - **Pillow** — handles the thumbnail images.
 - **PyInstaller** — packages everything into a single `.exe` file.
 
@@ -54,7 +56,7 @@ The whole program is in **one file**, `downloader.py`, split into clear parts:
 | Part | What it does |
 |---|---|
 | **Settings Manager** | Saves and loads your preferences (theme, last folder). |
-| **FFmpeg Manager** | Finds FFmpeg on your computer or uses the bundled copy. |
+| **FFmpeg Manager** | Finds FFmpeg on your computer or uses binaries supplied in the local `ffmpeg/` folder. |
 | **Helper functions** | Clean up file names, check links, format time/speed, load thumbnails. |
 | **Queue Item Card** | The visual card for each item in the queue (thumbnail, title, quality menu, remove button). |
 | **Download Manager** | Holds the queue and does the actual downloading in the background. |
@@ -107,6 +109,8 @@ FFmpeg detection, the update check, and packaging into a `.exe`.
 
 **Things to keep in mind:**
 
+- FFmpeg executables are not included in the GitHub repository. When running from source,
+  install FFmpeg or supply `ffmpeg.exe` and `ffprobe.exe` in a local `ffmpeg/` folder.
 - The download engine (yt-dlp) needs to stay up to date, or YouTube changes can limit the
   available qualities. The **Updates** button helps with this.
 - The packaged `.exe` can't update its built-in engine by itself — it has to be rebuilt.

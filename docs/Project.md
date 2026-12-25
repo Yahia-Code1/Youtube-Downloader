@@ -17,8 +17,12 @@ and the user chooses to download:
 
 The application manages a **queue** of items (each with its own quality selection), shows
 **live progress** (overall percentage, speed, ETA), keeps an **error log**, and persists
-basic preferences (theme, last output folder) between sessions. It bundles its own FFmpeg
-so it works without any external setup, and includes an in-app **yt-dlp update check**.
+basic preferences (theme, last output folder) between sessions. It supports system FFmpeg
+or local binaries placed in the `ffmpeg/` folder, and includes an in-app **yt-dlp update check**.
+
+FFmpeg executables are kept locally and excluded from the public GitHub repository because
+of their file size. A standalone build can include them when the binaries are supplied in the
+local `ffmpeg/` folder before building.
 
 ---
 
@@ -29,7 +33,7 @@ so it works without any external setup, and includes an in-app **yt-dlp update c
 | Language | Python 3 (3.9+) |
 | GUI | [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) (themed wrapper over Tkinter) |
 | Download engine | [yt-dlp](https://github.com/yt-dlp/yt-dlp) installed via the `[default]` extra (pulls `yt-dlp-ejs`, the JS signature solver) |
-| Media processing | FFmpeg + FFprobe (bundled binaries) |
+| Media processing | FFmpeg + FFprobe (system installation or local binaries) |
 | Image handling | Pillow (PIL) for thumbnails |
 | Packaging | PyInstaller (standalone `.exe`) |
 | Concurrency | `threading`, `queue.Queue`, `concurrent.futures.ThreadPoolExecutor` |
@@ -50,9 +54,9 @@ Youtube_Downloader/
 ├── README.md                # User-facing readme
 ├── LICENSE                  # PolyForm Noncommercial License 1.0.0
 ├── icon.ico / Icon.png      # Application icon
-├── ffmpeg/                  # Bundled FFmpeg binaries
-│   ├── ffmpeg.exe
-│   └── ffprobe.exe
+├── ffmpeg/                  # Optional local-only folder; not tracked by Git
+│   ├── ffmpeg.exe             # Supplied locally when needed
+│   └── ffprobe.exe            # Supplied locally when needed
 ├── docs/
 │   ├── Project.md           # This document (detailed reference)
 │   ├── project_simplified.md# High-level overview
@@ -100,9 +104,13 @@ Locates an FFmpeg executable, in priority order:
 1. **System FFmpeg** — runs `ffmpeg -version`; if it returns `0`, uses `'ffmpeg'` (relies
    on `PATH`). The probe uses `creationflags=_SUBPROCESS_FLAGS` and a 5-second timeout, and
    catches `FileNotFoundError`, `TimeoutExpired`, and `OSError`.
-2. **Bundled FFmpeg** — looks in `<base>/ffmpeg/ffmpeg(.exe)`, where `<base>` is
+2. **Local/bundled FFmpeg** — looks in `<base>/ffmpeg/ffmpeg(.exe)`, where `<base>` is
    `sys._MEIPASS` when frozen by PyInstaller, otherwise the script directory. The `.exe`
    suffix is applied only on Windows.
+
+In source mode, the local `ffmpeg/` folder must be created beside the script and populated
+with the executables if system FFmpeg is not available. These binaries are not included in
+the public GitHub repository. A packaged build can use binaries supplied locally at build time.
 
 `get_path()` returns the resolved path (or `None`). If neither is found, the GUI warns the
 user that MP3 conversion may fail but continues running.
@@ -392,8 +400,9 @@ cross-thread image corruption.
 - **yt-dlp** — metadata extraction, format selection, downloading, and post-processing
   (FFmpeg-based merge, MP3 extraction, thumbnail embedding). Installed via `yt-dlp[default]`
   to include `yt-dlp-ejs` (the JavaScript signature solver needed for full YouTube formats).
-- **FFmpeg / FFprobe** — bundled in `ffmpeg/`; used by yt-dlp for muxing video+audio to MP4,
-  extracting MP3, and embedding thumbnails.
+- **FFmpeg / FFprobe** — discovered from the system `PATH` or from the local/bundled
+  `ffmpeg/` folder; used by yt-dlp for muxing video+audio to MP4, extracting MP3, and
+  embedding thumbnails. The executables are supplied separately and are not tracked in Git.
 - **PyPI JSON API** — read-only version check for yt-dlp.
 - **YouTube thumbnail CDN** — fetched directly over `urllib` for the queue cards.
 
@@ -404,7 +413,10 @@ cross-thread image corruption.
 The build is driven by **`build_exe.py`** (the source of truth). Run `python build_exe.py`;
 it invokes PyInstaller with: `--onefile --windowed --icon=icon.ico`, `--add-data` for the
 `ffmpeg/` folder and `icon.ico`, `--collect-all=yt_dlp_ejs`, and `--clean`. It uses relative
-paths, so it works on any machine.
+paths, so it works on any machine. The build configuration includes the local `ffmpeg/`
+folder as an asset. To package FFmpeg, create that folder and place `ffmpeg.exe` and
+`ffprobe.exe` in it before running the build. The binaries are excluded from the GitHub
+repository and must be supplied separately.
 
 `--collect-all=yt_dlp_ejs` is required because PyInstaller has no built-in hook for that
 package, and its JavaScript assets (the signature solver) must ship with the executable.
@@ -437,7 +449,8 @@ Output is written to `dist/YouTubeDownloader.exe`. `build/`, `dist/`, and the ge
    worker→UI updates marshalled through the progress queue or `after`.
 7. **Accurate file naming** — files are renamed to include the *actual* downloaded resolution,
    renaming only the exact produced file to avoid clobbering.
-8. **Zero-config media tooling** — FFmpeg is bundled and auto-detected.
+8. **FFmpeg auto-detection** — checks system FFmpeg first, then looks for local binaries
+   in the `ffmpeg/` folder. Standalone builds can include these binaries when supplied locally.
 9. **No console flash** — child processes use `CREATE_NO_WINDOW` on Windows.
 
 ---
@@ -454,17 +467,18 @@ Output is written to `dist/YouTubeDownloader.exe`. `build/`, `dist/`, and the ge
 - Cooperative cancellation.
 - Per-item status tracking (completed/partial/failed/cancelled) and an error log viewer.
 - Light/dark theme toggle with persistence; last-output-folder persistence.
-- System/bundled FFmpeg detection.
+- System/local FFmpeg detection.
 - In-app yt-dlp update check (and source-mode update).
-- PyInstaller packaging (script and spec) bundling FFmpeg and the EJS solver.
+- PyInstaller packaging (script and spec), configured to include locally supplied FFmpeg
+  binaries and the EJS solver.
 
 **Known constraints:**
 
 - A packaged `.exe` cannot update its bundled yt-dlp in place — it must be rebuilt.
 - On non-cancelled completion the **entire queue is cleared**, including any items that
   failed or partially failed (no in-app retry of failed items).
-- The app is Windows-oriented (bundled `.exe` FFmpeg, `.ico`, `CREATE_NO_WINDOW`), though the
-  FFmpeg path logic handles non-Windows extensions.
+- The app is Windows-oriented (Windows FFmpeg executables when supplied locally or bundled,
+  `.ico`, `CREATE_NO_WINDOW`), though the FFmpeg path logic handles non-Windows extensions.
 - Full YouTube extraction depends on a current yt-dlp; an outdated copy degrades quality
   options.
 

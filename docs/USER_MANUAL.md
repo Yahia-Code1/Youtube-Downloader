@@ -18,8 +18,11 @@ You can run the app in one of two ways:
 When the app opens, you'll see the main window with an address box at the top, an empty
 download queue in the middle, an output-folder box, and a **Start Download** button.
 
-> The first time you run it, if FFmpeg can't be found you may see a warning. The app still
-> works, but MP3 conversion needs FFmpeg. The packaged app already includes it.
+> If FFmpeg cannot be found, you may see a warning. The app still opens, but MP3 conversion
+> requires FFmpeg. When running from source, install FFmpeg and make it available through your
+> system `PATH`, or create a local `ffmpeg/` folder beside `downloader.py` and place
+> `ffmpeg.exe` and `ffprobe.exe` in it. A packaged build includes FFmpeg only if the binaries
+> were supplied when that build was created.
 
 ---
 
@@ -125,6 +128,6 @@ out of date.
 |---|---|
 | Only 360p is offered | Update yt-dlp with the **⟳ Updates** button (or rebuild the app). |
 | "Invalid URL" message | Make sure it's a YouTube video, playlist, Shorts, or `youtu.be` link. |
-| MP3 download fails | FFmpeg is missing — use the packaged app or install FFmpeg. |
+| MP3 download fails | Make sure FFmpeg is available through `PATH`, or that `ffmpeg.exe` and `ffprobe.exe` are present in the local `ffmpeg/` folder. |
 | "Output folder does not exist" | Pick a valid folder with **Browse**. |
 | App seems busy | A download or lookup is running in the background; give it a moment. |

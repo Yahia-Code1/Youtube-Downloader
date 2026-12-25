@@ -25,14 +25,19 @@ New here? Start with the [User Manual](docs/USER_MANUAL.md).
 - **Light / dark theme** toggle, remembered between sessions.
 - **Built-in update check** — the **⟳ Updates** button compares the installed yt-dlp
   against the latest release and can update it for you (when running from source).
-- **Bundled FFmpeg** — uses a system FFmpeg if present, otherwise the bundled binary.
+- **FFmpeg support** — uses system FFmpeg when available, or local binaries placed in the
+  `ffmpeg/` folder. The FFmpeg executables are not included in this repository.
 
 ## Requirements
 
 - Python 3.9+
 - The packages in [`requirements.txt`](requirements.txt)
-- FFmpeg — either on your `PATH` or placed in the `ffmpeg/` folder next to the script
-  (`ffmpeg/ffmpeg.exe` + `ffmpeg/ffprobe.exe` on Windows).
+- FFmpeg — either available on your `PATH` or supplied locally in the `ffmpeg/` folder
+  next to the script (`ffmpeg.exe` and `ffprobe.exe` on Windows).
+
+> **Note:** FFmpeg binaries are not included in this repository. When running from a fresh
+> clone, install FFmpeg and add it to your `PATH`, or create the `ffmpeg/` folder and place
+> both executables there.
 
 > **Keep yt-dlp up to date.** YouTube changes its player frequently and older yt-dlp
 > versions break — the classic symptom is the quality dropdown only offering a low
@@ -61,8 +66,12 @@ pip install -r requirements.txt
 python build_exe.py
 ```
 
-The executable is written to `dist/YouTubeDownloader.exe`. The build bundles the
-`ffmpeg/` folder and the application icon.
+The executable is written to `dist/YouTubeDownloader.exe`. The build is configured to
+include the `ffmpeg/` folder and the application icon.
+
+> **Note:** To include FFmpeg in the standalone executable, create the local `ffmpeg/`
+> folder and place `ffmpeg.exe` and `ffprobe.exe` in it before building. These binaries are
+> excluded from the GitHub repository and must be supplied separately.
 
 ## Configuration
 
